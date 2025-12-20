@@ -1,6 +1,8 @@
 package com.springfileupload.mvc;
 
+import com.springfileupload.StoredFile;
 import com.springfileupload.UploadFile;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,7 +13,10 @@ import java.io.IOException;
 
 @Controller
 @RequestMapping("/upload")
+@RequiredArgsConstructor
 public class controller {
+
+    private final UploadService uploadService;
 
     /** 첨부파일 화면 **/
     @GetMapping
@@ -24,8 +29,8 @@ public class controller {
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String upload(@RequestParam("file") MultipartFile file, Model model) throws IOException {
         UploadFile uploadFile = UploadFile.from(file);
-        StoredFile saved = service.save(uploadFile);
-        model.addAttribute()
+        StoredFile savedFile = uploadService.save(uploadFile);
+        model.addAttribute(savedFile);
         return "redirect:/upload";
     }
 }

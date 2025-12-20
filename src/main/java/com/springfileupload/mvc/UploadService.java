@@ -1,5 +1,6 @@
 package com.springfileupload.mvc;
 
+import com.springfileupload.StoredFile;
 import com.springfileupload.UploadFile;
 import com.springfileupload.domain.Attachment;
 import lombok.RequiredArgsConstructor;
@@ -9,14 +10,14 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class service {
+public class UploadService {
 
     private final repository repository;
     private static final String DIRECTORY_FORMAT =
             "resources/attachment/%s.%s";
 
     /** 파일 저장 서비스 **/
-    public String save(UploadFile uploadFile) {
+    public StoredFile save(UploadFile uploadFile) {
 
         String fileKey = generateFilePath(uploadFile.originalFileName());
         String fileUrl = generateFileUrl(fileKey);
@@ -24,9 +25,11 @@ public class service {
         Attachment attachment = Attachment.builder()
                 .originalFileName(uploadFile.originalFileName())
                 .fileKey(fileKey)
-                .fileUrl()
+                .fileUrl(fileUrl)
                 .build();
         repository.save(attachment);
+
+        return StoredFile.from(attachment);
     }
 
     private String generateFileUrl(String originalFileName) {
@@ -46,6 +49,6 @@ public class service {
     }
 
     private String extractExtension(String originalFileName) {
-
+        String
     }
 }
