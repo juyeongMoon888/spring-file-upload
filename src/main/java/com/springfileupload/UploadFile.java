@@ -3,21 +3,22 @@ package com.springfileupload;
 import lombok.Builder;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 @Builder
 public record UploadFile(
-        String originalFileName,
-        long size,
-        String contentType,
-        InputStream inputStream
+        MultipartFile multipartFile,
+        String originalFileName
 ) {
-    public static UploadFile from(MultipartFile file) throws IOException {
+    public static UploadFile from(MultipartFile multipartFile, String originalFileName) throws IOException {
         return UploadFile.builder()
-                .originalFileName(file.getOriginalFilename())
-                .size(file.getSize())
-                .contentType(file.getContentType())
-                .inputStream(file.getInputStream())
+                .originalFileName(originalFileName)
+                .multipartFile(multipartFile)
                 .build();
+    }
+
+    public void transferTo(File dest) throws Exception {
+        multipartFile.transferTo(dest);
     }
 }

@@ -5,16 +5,14 @@ import com.springfileupload.UploadFile;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/upload")
 @RequiredArgsConstructor
-public class controller {
+public class AttachController {
 
     private final UploadService uploadService;
 
@@ -27,10 +25,12 @@ public class controller {
     /** 업로드 화면 **/
     @PostMapping(
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public String upload(@RequestParam("file") MultipartFile file, Model model) throws IOException {
-        UploadFile uploadFile = UploadFile.from(file);
+    public String upload(@RequestParam("file") MultipartFile file, RedirectAttributes ra) throws Exception {
+        UploadFile uploadFile = UploadFile.from(file, file.getOriginalFilename());
         StoredFile savedFile = uploadService.save(uploadFile);
-        model.addAttribute(savedFile);
-        return "redirect:/upload";
+        ra.addFlashAttribute("savedFile", savedFile);
+        ra.addFlashAttribute("message", "업로드 성공");
+
+        return "redirect:/attachments/" + savedFile.id() + "/view";
     }
 }
